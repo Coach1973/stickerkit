@@ -523,7 +523,7 @@ section{padding:64px 0;}
       <div class="ver-pick" id="verPick">
         <div class="vt">輸出版本（想要哪種檔案？）</div>
         <div class="ver-opts">
-          <label class="ver-opt on" id="opt-line"><input type="radio" name="ver" value="line" checked><div><b>LINE 宣傳版（預設・小檔）</b><span>1024×1024／800×1000，WebP 或 JPG、單張 300 KB 內，網頁與 LINE 分享用</span></div></label>
+          <label class="ver-opt on" id="opt-line"><input type="radio" name="ver" value="line" checked><div><b>LINE 宣傳版（預設・小檔）</b><span>1024×1024／800×1000，JPG、單張 300 KB 內，網頁與 LINE 分享用</span></div></label>
           <label class="ver-opt" id="opt-print"><input type="radio" name="ver" value="print"><div><b>印刷版（大檔）</b><span>2048×2048／1600×2000，附 300dpi 校驗與模切描邊規格，要送印才選</span></div></label>
         </div>
       </div>
@@ -738,7 +738,7 @@ const COMMON_RULES_RAW =
 以上六項缺一不可，且必須全部清晰可讀、不被裝飾遮蓋。
 
 規則 4｜輸出規格
-目前僅供網頁顯示，不是印刷檔：外圈保留白色描邊，邊緣乾淨。文字與背景維持高對比。輸出解析度依各模式標示的檔案尺寸，檔案請存成 WebP 或 JPG，單張控制在 300 KB 以內，不要輸出超高解析度大圖。之後真要送印，再另外要求高解析度重出。
+目前僅供網頁顯示，不是印刷檔：外圈保留白色描邊，邊緣乾淨。文字與背景維持高對比。輸出解析度依各模式標示的檔案尺寸，檔案請存成 JPG（不要用 WebP、PNG），單張控制在 300 KB 以內，不要輸出超高解析度大圖。之後真要送印，再另外要求高解析度重出。
 
 規則 5｜禁用清單
 不得出現錯字、亂碼、偽中文、英文拼寫錯誤。不得出現浮水印。不得殘留前一任發起人的姓名、職稱、序號或舊 Logo 的任何元素。不得把裝飾堆到蓋住人物臉部或任一必現文字。不得新增本指令集以外的標語、口號、日期、電話、網址或 QRcode。
@@ -903,7 +903,7 @@ const state = {
 };
 
 state.ver = "line";
-const RULE4_LINE = "目前僅供網頁顯示，不是印刷檔：外圈保留白色描邊，邊緣乾淨。文字與背景維持高對比。輸出解析度依各模式標示的檔案尺寸，檔案請存成 WebP 或 JPG，單張控制在 300 KB 以內，不要輸出超高解析度大圖。之後真要送印，再另外要求高解析度重出。";
+const RULE4_LINE = "目前僅供網頁顯示，不是印刷檔：外圈保留白色描邊，邊緣乾淨。文字與背景維持高對比。輸出解析度依各模式標示的檔案尺寸，檔案請存成 JPG（不要用 WebP、PNG），單張控制在 300 KB 以內，不要輸出超高解析度大圖。之後真要送印，再另外要求高解析度重出。";
 const RULE4_PRINT = "印刷用高解析度：外圈預留白色模切描邊與出血，邊緣乾淨銳利。使用穩定純色油墨，不用漸層疊印造成偏色。文字與背景維持高對比。輸出解析度依各模式標示的檔案尺寸，實際送印前以 300dpi 校驗。";
 function toPrint(t){ return t.split("1024×1024").join("2048×2048").split("800×1000").join("1600×2000").split(RULE4_LINE).join(RULE4_PRINT); }
 function V(t){ return state.ver === "print" ? toPrint(t) : t; }
@@ -1280,7 +1280,7 @@ function readmeContent(){
 每個 .txt 指令檔＝該模式代入變數後的完整全文，開頭兩行標註模式名與規格。
 
 ## 輸出版本
-本次選擇：${verName()}（${state.ver === "print" ? "2048×2048／1600×2000，印刷用大檔" : "1024×1024／800×1000，WebP 或 JPG 單張 300 KB 內，網頁與 LINE 分享用"}）
+本次選擇：${verName()}（${state.ver === "print" ? "2048×2048／1600×2000，印刷用大檔" : "1024×1024／800×1000，JPG 單張 300 KB 內，網頁與 LINE 分享用"}）
 
 ## 5 個變動欄位（本次最終值）
 | 欄位 | 值 |
