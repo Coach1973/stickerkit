@@ -147,6 +147,15 @@ section{padding:64px 0;}
 .field .hint{font-size:12.5px;color:var(--muted);margin-top:6px;}
 .field .err-msg{display:none;font-size:12.5px;color:var(--coral);margin-top:6px;font-weight:700;}
 .field .err-msg.show{display:block;}
+.ver-pick{margin-top:26px;border:1.5px solid var(--hairline);border-radius:14px;background:#FDFBF6;padding:16px 18px;}
+.ver-pick .vt{font-size:14.5px;font-weight:700;color:var(--navy);margin-bottom:10px;}
+.ver-opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.ver-opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--hairline);border-radius:12px;padding:12px 14px;cursor:pointer;background:#fff;}
+.ver-opt input{margin-top:5px;accent-color:var(--coral);}
+.ver-opt.on{border-color:var(--coral);box-shadow:0 0 0 3px rgba(228,85,60,.12);}
+.ver-opt b{display:block;color:var(--navy);font-size:15px;}
+.ver-opt span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.6;}
+@media (max-width:760px){.ver-opts{grid-template-columns:1fr;}}
 .upload-row{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px;}
 .dropzone{
   border:2px dashed var(--hairline);border-radius:14px;background:#FDFBF6;padding:16px;
@@ -508,6 +517,14 @@ section{padding:64px 0;}
           <input type="text" id="f-serial" value="PIE001" placeholder="例如：PIE001" autocomplete="off" style="font-family:var(--mono);letter-spacing:.12em;" data-lvt-eid="0d37ae0241">
           <div class="hint" id="h-serial" data-lvt-eid="2ef9ea76d8">建議 6–8 碼英數，自動轉大寫</div>
           <div class="err-msg" id="e-serial" data-lvt-eid="dbee74962c">必填・指令中將保留佔位符【序號】</div>
+        </div>
+      </div>
+
+      <div class="ver-pick" id="verPick">
+        <div class="vt">輸出版本（想要哪種檔案？）</div>
+        <div class="ver-opts">
+          <label class="ver-opt on" id="opt-line"><input type="radio" name="ver" value="line" checked><div><b>LINE 宣傳版（預設・小檔）</b><span>1024×1024／800×1000，WebP 或 JPG、單張 300 KB 內，網頁與 LINE 分享用</span></div></label>
+          <label class="ver-opt" id="opt-print"><input type="radio" name="ver" value="print"><div><b>印刷版（大檔）</b><span>2048×2048／1600×2000，附 300dpi 校驗與模切描邊規格，要送印才選</span></div></label>
         </div>
       </div>
 
@@ -885,6 +902,12 @@ const state = {
   logo:{kind:"sample", name:"cica-logo.png（預設範例）", url:IMG.cicaLogo, file:null}
 };
 
+state.ver = "line";
+const RULE4_LINE = "目前僅供網頁顯示，不是印刷檔：外圈保留白色描邊，邊緣乾淨。文字與背景維持高對比。輸出解析度依各模式標示的檔案尺寸，檔案請存成 WebP 或 JPG，單張控制在 300 KB 以內，不要輸出超高解析度大圖。之後真要送印，再另外要求高解析度重出。";
+const RULE4_PRINT = "印刷用高解析度：外圈預留白色模切描邊與出血，邊緣乾淨銳利。使用穩定純色油墨，不用漸層疊印造成偏色。文字與背景維持高對比。輸出解析度依各模式標示的檔案尺寸，實際送印前以 300dpi 校驗。";
+function toPrint(t){ return t.split("1024×1024").join("2048×2048").split("800×1000").join("1600×2000").split(RULE4_LINE).join(RULE4_PRINT); }
+function V(t){ return state.ver === "print" ? toPrint(t) : t; }
+function verName(){ return state.ver === "print" ? "印刷版" : "LINE 宣傳版"; }
 const $ = id => document.getElementById(id);
 function val(id){ return $(id).value.trim(); }
 
@@ -909,11 +932,12 @@ function fill(text){
     .split("【職稱】").join(title)
     .split("【序號】").join(serial);
 }
-function modePrompt(m){ return fill(m.prompt); }
+function fillV(text){ return V(fill(text)); }
+function modePrompt(m){ return V(fill(m.prompt)); }
 function modeFileContent(m){
-  return `模式名稱：${m.name}\n規格：${m.shape}｜比例 ${m.ratio}｜輸出尺寸 ${m.size}\n\n` + modePrompt(m) + "\n";
+  return `模式名稱：${m.name}\n規格：${m.shape}｜比例 ${m.ratio}｜輸出尺寸 ${V(m.size)}｜版本：${verName()}\n\n` + modePrompt(m) + "\n";
 }
-function commonRulesFilled(){ return fill(COMMON_RULES_RAW); }
+function commonRulesFilled(){ return V(fill(COMMON_RULES_RAW)); }
 
 /* =========================================================
    渲染：模式卡
@@ -936,7 +960,7 @@ function renderModeCards(){
        <div class="spec-table">
          <div class="row"><span class="k">外形</span><span class="v cn">${m.shape}</span></div>
          <div class="row"><span class="k">比例</span><span class="v">${m.ratio}</span></div>
-         <div class="row"><span class="k">輸出尺寸</span><span class="v">${m.size}</span></div>
+         <div class="row"><span class="k">輸出尺寸</span><span class="v">${V(m.size)}</span></div>
          <div class="row"><span class="k">配色</span><span class="v cn">${m.colors}</span></div>
          <div class="row"><span class="k">裝飾母題</span><span class="v cn">${m.motif}</span></div>
        </div>
@@ -1001,7 +1025,7 @@ function renderRules(){
   refreshRules();
 }
 function refreshRules(){
-  const t = fill(COMMON_RULES_RAW);
+  const t = V(fill(COMMON_RULES_RAW));
   const grab = (startMark, endMark) => {
     const s = t.indexOf(startMark) + startMark.length;
     const e = endMark ? t.indexOf(endMark) : t.length;
@@ -1248,12 +1272,15 @@ function extOf(name){
   return m ? m[1].toLowerCase() : "png";
 }
 function readmeContent(){
-  const rows = MODES.map((m, i) => `| 0${i+1} | ${m.name} | \`${m.file}\` | ${m.specLine} |`).join("\n");
+  const rows = MODES.map((m, i) => `| 0${i+1} | ${m.name} | \`${m.file}\` | ${V(m.specLine)} |`).join("\n");
   return `# README｜百萬人愛心消費運動・個人化貼紙指令集
 
 ## 這是什麼
 本 ZIP 由「個人化貼紙指令集」網頁工具產生。只需替換 5 個變動欄位，其餘指令文字全部固定。
 每個 .txt 指令檔＝該模式代入變數後的完整全文，開頭兩行標註模式名與規格。
+
+## 輸出版本
+本次選擇：${verName()}（${state.ver === "print" ? "2048×2048／1600×2000，印刷用大檔" : "1024×1024／800×1000，WebP 或 JPG 單張 300 KB 內，網頁與 LINE 分享用"}）
 
 ## 5 個變動欄位（本次最終值）
 | 欄位 | 值 |
@@ -1310,7 +1337,7 @@ ${commonRulesFilled()}
     s += `---
 
 ## 模式 0${i+1}｜${m.name}（${m.file}）
-規格：${m.specLine}
+規格：${V(m.specLine)}
 
 ${modePrompt(m)}
 
@@ -1326,8 +1353,9 @@ function zipBaseName(){
   const ymd = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
   let slug = val("f-serial").toLowerCase().replace(/[^a-z0-9]/g, "");
   if (!slug) slug = val("f-name").replace(/[^\w]/g, "");
-  if (slug) return `sticker-commands-${slug}-${ymd}.zip`;
-  return "sticker-commands.zip";
+  const vs = state.ver === "print" ? "print" : "line";
+  if (slug) return `sticker-commands-${vs}-${slug}-${ymd}.zip`;
+  return `sticker-commands-${vs}.zip`;
 }
 async function packZip(){
   const btn = $("btnZip"), status = $("dlStatus");
@@ -1382,7 +1410,7 @@ function renderCompare(){
       `<div class="cmp-head">
         <span class="mno">MODE 0${i+1}</span>
         <h3>${m.name}</h3>
-        <span class="spec">${m.specLine}</span>
+        <span class="spec">${toPrint(m.specLine)}</span>
       </div>
       <div class="cmp-cols">
         ${cmpCard("wu", m, i)}
@@ -1417,8 +1445,8 @@ function cmpCard(key, m, i){
    ========================================================= */
 const GAL = [];
 MODES.forEach((m, i) => {
-  GAL.push({src:CASES.wu.works[i], mode:m.name, modeIdx:i, person:"吳大樹", serial:"BIG001", spec:m.specLine, ratio:m.ratioClass});
-  GAL.push({src:CASES.chen.works[i], mode:m.name, modeIdx:i, person:"陳佩君", serial:"PIE001", spec:m.specLine, ratio:m.ratioClass});
+  GAL.push({src:CASES.wu.works[i], mode:m.name, modeIdx:i, person:"吳大樹", serial:"BIG001", spec:toPrint(m.specLine), ratio:m.ratioClass});
+  GAL.push({src:CASES.chen.works[i], mode:m.name, modeIdx:i, person:"陳佩君", serial:"PIE001", spec:toPrint(m.specLine), ratio:m.ratioClass});
 });
 let galFiltered = GAL.map((_, idx) => idx);
 function renderFilters(){
@@ -1526,6 +1554,15 @@ function init(){
     try{ e.target.setSelectionRange(pos, pos); }catch(_){}
     validate(); refreshAll();
   });
+
+  document.querySelectorAll('input[name="ver"]').forEach(r => r.addEventListener("change", () => {
+    state.ver = r.value;
+    $("opt-line").classList.toggle("on", r.value === "line");
+    $("opt-print").classList.toggle("on", r.value === "print");
+    refreshAll();
+    const f = $("modesGrid"); if (f) f.querySelectorAll(".spec-table .row .v").forEach(()=>{});
+    renderModeCards();
+  }));
 
   wireDropzone("dz-photo","file-photo","photo");
   wireDropzone("dz-logo","file-logo","logo");
